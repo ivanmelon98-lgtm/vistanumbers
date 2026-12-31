@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VistaNumbers — Панель управления</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="aurora"></div><div id="bubbles"></div><div id="flakes"></div>
+<div class="wrap">
+  <header class="hero glass">
+    <div class="orb" id="logo"></div>
+    <div><h1>Vista<b>Numbers</b></h1><p>Панель управления. Правки сохраняются в черновик этого браузера: чтобы они появились на сайте, скачай data.json и замени его в репозитории.</p></div>
+  </header>
+  <nav class="bar glass">
+    <a href="index.html">Каталог</a>
+    <a href="admin.html" class="on">Админка</a>
+    <a href="index.html?draft" target="_blank">Предпросмотр черновика</a>
+  </nav>
+
+  <div id="status"></div>
+
+  <div class="layout">
+    <main>
+      <div class="panel glass">
+        <div class="titlebar"><h2 id="formTitle">Новая запись</h2></div>
+        <div class="body">
+          <input type="hidden" id="eId">
+          <div class="form-row"><label>Название</label><input class="field" id="eName"></div>
+          <div class="form-row"><label>Город</label><input class="field" id="eCity"></div>
+          <div class="form-row"><label>Адрес</label><input class="field" id="eAddr"></div>
+          <div class="form-row"><label>Телефоны (каждый с новой строки)</label><textarea class="field" id="ePhones"></textarea></div>
+          <div class="form-row"><label>Заметка</label><textarea class="field" id="eNote"></textarea></div>
+          <div class="form-row"><label>Плашки</label><div class="checks" id="eBadges"></div></div>
+          <div class="row"><button class="aero-btn green" id="save">Сохранить</button><button class="aero-btn" id="clear">Очистить</button></div>
+        </div>
+      </div>
+      <div class="panel glass">
+        <div class="titlebar"><h2>Все записи</h2></div>
+        <div class="body" id="entryList"></div>
+      </div>
+    </main>
+
+    <aside>
+      <div class="gadget glass">
+        <h4><span data-icon='gift'></span>Файл данных</h4>
+        <div class="row" style="flex-direction:column">
+          <button class="aero-btn green" id="download">Скачать data.json</button>
+          <label class="aero-btn">Загрузить файл<input type="file" id="upload" accept=".json" hidden></label>
+          <button class="aero-btn red" id="reset">Сбросить черновик</button>
+        </div>
+      </div>
+      <div class="gadget glass">
+        <h4><span data-icon='snowglobe'></span>Плашки</h4>
+        <div id="badgeList" style="text-align:left"></div>
+        <div style="margin-top:10px">
+          <input class="field" id="bLabel" placeholder="Новая плашка" style="min-width:0;margin-bottom:8px">
+          <div class="row" style="justify-content:center"><input type="color" id="bColor" value="#2fbf71" style="width:44px;height:34px;border:0;background:none"><button class="aero-btn small" id="addBadge">Создать</button></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <footer>VistaNumbers · Панель управления</footer>
+</div>
+
+<script src="icons.js"></script>
+<script src="common.js"></script>
+<script>
+var D = {badges: [], entries: []};
+function $(id){ return document.getElementById(id); }
+function norm(s){ return String(s||"").toLowerCase().replace(/ё/g,"е"); }
+function slug(s){ return norm(s).replace(/[^a-zа-я0-9]+/g,"-").replace(/^-|-$/g,"") + "-" + Date.now().toString(36); }
+
+function persist(msg){
+  localStorage.setItem(LS_KEY, JSON.stringify(D));
+  $("status").innerHTML = "<div class='ok'>" + esc(msg) + ". Черновик сохранён — не забудь скачать data.json и залить на GitHub.</div>";
+  renderAll();
+}
+function renderAll(){
+  var bm = {}; D.badges.forEach(function(b){ bm[b.id] = b; });
+  $("badgeList").innerHTML = D.badges.map(function(b){
+    return "<div class='item'>" + plashka(b) + "<span class='row'><input type='color' value='" + esc(b.color) + "' data-color='" + esc(b.id) + "' style='width:30px;height:26px;border:0;background:none'>" +
+      "<button class='aero-btn red small' data-delbadge='" + esc(b.id) + "'>×</button></span></div>";
+  }).join("") || "Плашек нет";
+  var checked = {}; Array.prototype.forEach.call(document.querySelectorAll("#eBadges input:checked"), function(i){ checked[i.value] = 1; });
+  $("eBadges").innerHTML = D.badges.map(function(b){
+    return "<label><input type='checkbox' value='" + esc(b.id) + "'" + (checked[b.id] ? " checked" : "") + "> " + plashka(b) + "</label>";
+  }).join("");
+  $("entryList").innerHTML = D.entries.map(function(e){
+    return "<div class='item'><div><b>" + esc(e.name) + "</b> <span class='city'>" + esc(e.city) + "</span><div class='badges' style='margin-top:4px'>" +
+      (e.badges||[]).map(function(id){ return bm[id] ? plashka(bm[id]) : ""; }).join("") + "</div></div>" +
+      "<span class='row'><button class='aero-btn small' data-edit='" + esc(e.id) + "'>Изменить</button><button class='aero-btn red small' data-del='" + esc(e.id) + "'>Удалить</button></span></div>";
+  }).join("");
+}
+function clearForm(){
+  ["eId","eName","eCity","eAddr","ePhones","eNote"].forEach(function(id){ $(id).value = ""; });
+  Array.prototype.forEach.call(document.querySelectorAll("#eBadges input"), function(i){ i.checked = false; });
+  $("formTitle").textContent = "Новая запись";
+}
+
+$("addBadge").onclick = function(){
+  var label = $("bLabel").value.trim(); if (!label) return;
+  D.badges.push({id: slug(label), label: label, color: $("bColor").value});
+  $("bLabel").value = ""; persist("Плашка «" + label + "» создана");
+};
+$("save").onclick = function(){
+  var name = $("eName").value.trim(); if (!name) { alert("Укажи название"); return; }
+  var entry = {
+    id: $("eId").value || slug(name), name: name,
+    city: $("eCity").value.trim(), address: $("eAddr").value.trim(),
+    phones: $("ePhones").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean),
+    badges: Array.prototype.map.call(document.querySelectorAll("#eBadges input:checked"), function(i){ return i.value; }),
+    note: $("eNote").value.trim()
+  };
+  var idx = -1; D.entries.forEach(function(e, i){ if (e.id === entry.id) idx = i; });
+  if (idx >= 0) D.entries[idx] = entry; else D.entries.push(entry);
+  clearForm(); persist(idx >= 0 ? "Запись обновлена" : "Запись добавлена");
+};
+$("clear").onclick = clearForm;
+
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  if (t.dataset.edit){
+    var e = D.entries.filter(function(x){ return x.id === t.dataset.edit; })[0];
+    $("eId").value = e.id; $("eName").value = e.name; $("eCity").value = e.city||"";
+    $("eAddr").value = e.address||""; $("ePhones").value = (e.phones||[]).join("\n"); $("eNote").value = e.note||"";
+    Array.prototype.forEach.call(document.querySelectorAll("#eBadges input"), function(i){ i.checked = (e.badges||[]).indexOf(i.value) >= 0; });
+    $("formTitle").textContent = "Редактирование: " + e.name;
+    $("formTitle").scrollIntoView({behavior: "smooth"});
+  }
+  if (t.dataset.del && confirm("Удалить запись?")){
+    D.entries = D.entries.filter(function(x){ return x.id !== t.dataset.del; }); persist("Запись удалена");
+  }
+  if (t.dataset.delbadge && confirm("Удалить плашку у всех записей?")){
+    var id = t.dataset.delbadge;
+    D.badges = D.badges.filter(function(b){ return b.id !== id; });
+    D.entries.forEach(function(e){ e.badges = (e.badges||[]).filter(function(x){ return x !== id; }); });
+    persist("Плашка удалена");
+  }
+});
+document.addEventListener("change", function(ev){
+  if (ev.target.dataset.color){
+    D.badges.forEach(function(b){ if (b.id === ev.target.dataset.color) b.color = ev.target.value; });
+    persist("Цвет плашки изменён");
+  }
+});
+$("download").onclick = function(){
+  var blob = new Blob([JSON.stringify(D, null, 2)], {type: "application/json"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "data.json"; a.click();
+};
+$("upload").onchange = function(ev){
+  var f = ev.target.files[0]; if (!f) return;
+  f.text().then(function(t){ D = JSON.parse(t); persist("Файл загружен"); }).catch(function(){ alert("Не удалось прочитать файл"); });
+};
+$("reset").onclick = function(){
+  if (!confirm("Сбросить черновик и загрузить data.json с сайта?")) return;
+  localStorage.removeItem(LS_KEY);
+  fetch("data.json?v=" + Date.now()).then(function(r){ return r.json(); }).then(function(d){ D = d; renderAll(); $("status").innerHTML = "<div class='ok'>Черновик сброшен.</div>"; });
+};
+
+var draft = localStorage.getItem(LS_KEY);
+if (draft) { D = JSON.parse(draft); renderAll(); $("status").innerHTML = "<div class='ok'>Открыт черновик из этого браузера.</div>"; }
+else fetch("data.json?v=" + Date.now()).then(function(r){ return r.json(); }).then(function(d){ D = d; renderAll(); });
+document.getElementById("logo").innerHTML = ICONS.gear(84);
+Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"), function(el){ el.innerHTML = ICONS[el.dataset.icon](22); });
+bubbles(); snowflakes();
+</script>
+</body>
+</html>

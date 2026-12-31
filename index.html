@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VistaNumbers — забытые номера</title>
+<meta name="description" content="VistaNumbers: каталог телефонов закрытых торговых центров и компаний">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="aurora"></div><div id="bubbles"></div><div id="flakes"></div>
+<div class="wrap">
+  <header class="hero glass">
+    <div class="orb" id="logo"></div>
+    <div>
+      <h1>Vista<b>Numbers</b></h1>
+      <p>Телефоны мест, которых больше нет. Торговые центры, магазины и парки, которые закрылись, но остались в памяти.</p>
+    </div>
+    <div class="snowman" id="globe"></div>
+  </header>
+
+  <nav class="bar glass">
+    <a href="index.html" class="on">Каталог</a>
+    <a href="#" id="aboutLink">О проекте</a>
+    <a href="admin.html">Админка</a>
+  </nav>
+
+  <div class="layout">
+    <main>
+      <div class="search glass">
+        <input id="q" type="search" placeholder="Поиск: название, город, адрес или номер…" autocomplete="off">
+        <select id="badge"></select>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="grid" id="grid"></div>
+    </main>
+
+    <aside>
+      <div class="gadget glass">
+        <h4><span data-icon='clock'></span>Часы</h4>
+        <div class="clock" id="clock">--:--</div>
+        <div id="date" style="color:#2c5778"></div>
+      </div>
+      <div class="gadget glass">
+        <h4><span data-icon='tree'></span>До Нового года</h4>
+        <div class="days" id="ny">0</div>
+        <div style="color:#2c5778" id="nyLabel">дней</div>
+      </div>
+      <div class="gadget glass">
+        <h4><span data-icon='snowglobe'></span>Плашки</h4>
+        <div class="list" id="sideBadges"></div>
+      </div>
+      <div class="gadget glass" id="about" style="display:none;text-align:left">
+        <h4><span data-icon='phone'></span>О проекте</h4>
+        VistaNumbers хранит номера закрытых мест. Звонить по ним уже некуда, но вспомнить приятно. Знаешь забытый номер? Пиши!
+      </div>
+    </aside>
+  </div>
+
+  <footer>VistaNumbers © 2026–2027 · С наступающим Новым годом! · <a href="admin.html">Админка</a></footer>
+</div>
+
+<script src="icons.js"></script>
+<script src="common.js"></script>
+<script>
+var DATA = {badges: [], entries: []};
+function norm(s){ return String(s||"").toLowerCase().replace(/ё/g,"е"); }
+function digits(s){ return String(s||"").replace(/\D/g,""); }
+
+function render(){
+  var q = norm(document.getElementById("q").value.trim()), qd = digits(q);
+  var b = document.getElementById("badge").value;
+  var bm = {}; DATA.badges.forEach(function(x){ bm[x.id] = x; });
+  var list = DATA.entries.filter(function(e){
+    if (b && (e.badges||[]).indexOf(b) < 0) return false;
+    if (!q) return true;
+    if (norm([e.name,e.city,e.address,e.note].concat(e.phones||[]).join(" ")).indexOf(q) >= 0) return true;
+    return qd.length >= 3 && (e.phones||[]).some(function(p){ return digits(p).indexOf(qd) >= 0; });
+  });
+  document.getElementById("count").textContent = "Найдено: " + list.length + " из " + DATA.entries.length;
+  var g = document.getElementById("grid");
+  if (!list.length){ g.innerHTML = "<div class='empty glass'>" + ICONS.snowglobe(32) + "Ничего не нашлось</div>"; return; }
+  g.innerHTML = list.map(function(e){
+    return "<div class='card glass'>" + (e.photo ? "<div class='photo'><img loading='lazy' src='" + esc(e.photo) + "' alt='" + esc(e.name) + "' onerror=\"this.parentNode.className='photo empty';this.remove()\"></div>" : "<div class='photo empty'></div>") + "<div class='titlebar'><div><h3>" + esc(e.name) + "</h3><div class='city'>" + esc(e.city) + "</div></div>" +
+      "<div class='badges'>" + (e.badges||[]).map(function(id){ return bm[id] ? plashka(bm[id]) : ""; }).join("") + "</div></div>" +
+      "<div class='body'><div class='addr'>" + ICONS.pin(18) + "<span>" + esc(e.address) + "</span>" + "</div><div class='phones'>" +
+      (e.phones||[]).map(function(p){ return "<div class='phone'><span>" + esc(p) + "</span><button class='copy' data-p='" + esc(p) + "'>Копировать</button></div>"; }).join("") +
+      "</div>" + (e.note ? "<div class='note'>" + esc(e.note) + "</div>" : "") + "</div></div>";
+  }).join("");
+}
+
+document.addEventListener("click", function(ev){
+  var c = ev.target.closest(".copy");
+  if (c){ navigator.clipboard && navigator.clipboard.writeText(c.dataset.p); c.textContent = "Скопировано"; setTimeout(function(){ c.textContent = "Копировать"; }, 1200); }
+  var s = ev.target.closest("[data-b]");
+  if (s){ ev.preventDefault(); document.getElementById("badge").value = s.dataset.b; render(); }
+});
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("badge").addEventListener("change", render);
+document.getElementById("aboutLink").onclick = function(e){ e.preventDefault(); var a = document.getElementById("about"); a.style.display = a.style.display === "none" ? "block" : "none"; };
+
+function clock(){
+  var d = new Date();
+  document.getElementById("clock").textContent = d.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+  document.getElementById("date").textContent = d.toLocaleDateString("ru-RU", {weekday:"long", day:"numeric", month:"long"});
+  var ny = new Date(d.getFullYear() + 1, 0, 1), days = Math.ceil((ny - d) / 864e5);
+  if (d.getMonth() === 0 && d.getDate() <= 7) { document.getElementById("ny").innerHTML = ICONS.gift(48); document.getElementById("nyLabel").textContent = "С Новым годом!"; }
+  else { document.getElementById("ny").textContent = days; document.getElementById("nyLabel").textContent = days === 1 ? "день" : (days >= 2 && days <= 4 ? "дня" : "дней"); }
+}
+clock(); setInterval(clock, 10000);
+
+loadData().then(function(d){
+  DATA = d;
+  document.getElementById("badge").innerHTML = "<option value=''>Все плашки</option>" +
+    d.badges.map(function(b){ return "<option value='" + esc(b.id) + "'>" + esc(b.label) + "</option>"; }).join("");
+  document.getElementById("sideBadges").innerHTML = "<a href='#' data-b=''>Все (" + d.entries.length + ")</a>" + d.badges.map(function(b){
+    var n = d.entries.filter(function(e){ return (e.badges||[]).indexOf(b.id) >= 0; }).length;
+    return "<a href='#' data-b='" + esc(b.id) + "'>" + esc(b.label) + " (" + n + ")</a>";
+  }).join("");
+  render();
+});
+document.getElementById("logo").innerHTML = ICONS.phone(84);
+document.getElementById("globe").innerHTML = ICONS.tree(76);
+Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"), function(el){ el.innerHTML = ICONS[el.dataset.icon](22); });
+bubbles(); snowflakes();
+</script>
+</body>
+</html>
