@@ -14,6 +14,11 @@
    "id": "sold",
    "label": "Продан",
    "color": "#e8a317"
+  },
+  {
+   "id": "fake",
+   "label": "Фейк номер",
+   "color": "#d6336c"
   }
  ],
  "entries": [
@@ -55,7 +60,8 @@
     "+7 993 972-11-02"
    ],
    "badges": [
-    "closed"
+    "closed",
+    "fake"
    ],
    "note": "Опечатан в августе 2023. Здание отрезано от сетей и идёт под снос.",
    "photo": "photo-viktoria.jpg"
