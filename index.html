@@ -125,5 +125,20 @@ document.getElementById("globe").innerHTML = ICONS.tree(76);
 Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"), function(el){ el.innerHTML = ICONS[el.dataset.icon](22); });
 bubbles(); snowflakes();
 </script>
+<button id="giftBtn" class="gift-fab glass" aria-label="Новогодний подарок"><span id="giftIcon"></span><span>Подарок</span></button>
+<div id="giftModal" class="gift-modal" style="display:none"><div class="gift-box glass">
+<div class="titlebar"><h3>Подарок в честь Нового года</h3><button class="gift-x" id="giftClose" aria-label="Закрыть">×</button></div>
+<div class="gift-body"><div id="giftBig"></div><p class="gift-lead">Внутри — забытый номер из ТЦ «Союз»</p>
+<div class="gift-name">Магазин «Эдуард» (хозтовары)</div>
+<div class="gift-addr">ТЦ Союз, павильон 161 · Владивосток</div>
+<div class="phone"><span>+7 (423) 250-56-60</span><button class="copy" data-p="+7 (423) 250-56-60">Копировать</button></div>
+<p class="gift-wish">С Новым годом!</p></div></div></div>
+<script>
+document.getElementById("giftIcon").innerHTML = ICONS.gift(26);
+document.getElementById("giftBig").innerHTML = ICONS.gift(64);
+document.getElementById("giftBtn").onclick = function(){ document.getElementById("giftModal").style.display = "flex"; };
+document.getElementById("giftClose").onclick = function(){ document.getElementById("giftModal").style.display = "none"; };
+document.getElementById("giftModal").onclick = function(e){ if (e.target === this) this.style.display = "none"; };
+</script>
 </body>
 </html>
