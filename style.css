@@ -139,3 +139,20 @@ h1,h2,h3,h4,nav.bar a,.count{font-family:"Comfortaa",sans-serif}
 .gift-addr{margin:4px 0 12px;color:#2c5778;font-size:14px}
 .gift-body .phone{justify-content:center}
 .gift-wish{margin:12px 0 0;font:700 16px Comfortaa,sans-serif;color:#d6336c}
+
+#confetti{position:fixed;inset:0;z-index:70;pointer-events:none;display:none}
+.gbox{position:relative;width:110px;height:100px;margin:6px auto 4px;transition:height .5s}
+.gbase{position:absolute;left:10px;right:10px;bottom:0;height:62px;border-radius:8px;background:linear-gradient(180deg,#ff6b6b,#c92a2a);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 14px rgba(120,0,0,.3)}
+.gbase::before,.glid::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:14px;margin-left:-7px;background:linear-gradient(90deg,#ffe066,#f2b705)}
+.glid{position:absolute;left:2px;right:2px;top:20px;height:22px;border-radius:7px;background:linear-gradient(180deg,#ff8787,#e03131);box-shadow:inset 0 2px 0 rgba(255,255,255,.7);transform-origin:10% 100%;transition:transform .6s cubic-bezier(.2,1.6,.4,1),opacity .6s;z-index:2}
+.gbow{position:absolute;left:50%;top:-18px;width:40px;height:20px;margin-left:-20px}
+.gbow::before,.gbow::after{content:'';position:absolute;top:0;width:18px;height:18px;border:5px solid #f2b705;border-radius:50% 50% 0 50%;box-sizing:border-box}
+.gbow::before{left:0;transform:rotate(45deg)}.gbow::after{right:0;transform:rotate(45deg) scaleX(-1)}
+.gbox.shake{animation:gshake .9s ease-in-out}
+@keyframes gshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-7deg)}60%{transform:rotate(6deg) scale(1.05)}80%{transform:rotate(-3deg) scale(1.08)}}
+.gbox.open .glid{transform:translate(30px,-60px) rotate(38deg);opacity:0}
+.gbox.open .gbase{animation:gpop .4s ease-out}
+@keyframes gpop{50%{transform:scale(1.1,.9)}}
+.gcontent{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .5s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.gcontent.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.gbox.shake{animation:none}.glid,.gcontent{transition:none}}
