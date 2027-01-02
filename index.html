@@ -68,6 +68,7 @@ var DATA = {badges: [], entries: []};
 function norm(s){ return String(s||"").toLowerCase().replace(/ё/g,"е"); }
 function digits(s){ return String(s||"").replace(/\D/g,""); }
 
+var ST={unchecked:['Не проверялся','#9aa7b3'],not_exist:['Номер не существует','#5c6670'],off:['Выключен / недоступен','#7a5cff'],no_answer:['Гудки, не берут','#e8a317'],machine:['Автоответчик','#1e9be8'],org:['Отвечает организация','#2fbf71'],person:['Отвечает частное лицо','#e0453a']};
 function render(){
   var q = norm(document.getElementById("q").value.trim()), qd = digits(q);
   var b = document.getElementById("badge").value;
@@ -85,7 +86,11 @@ function render(){
     return "<div class='card glass'>" + (e.photo ? "<div class='photo'><img loading='lazy' src='" + esc(e.photo) + "' alt='" + esc(e.name) + "' onerror=\"this.parentNode.className='photo empty';this.remove()\"></div>" : "<div class='photo empty'></div>") + "<div class='titlebar'><div><h3>" + esc(e.name) + "</h3><div class='city'>" + esc(e.city) + "</div></div>" +
       "<div class='badges'>" + (e.badges||[]).map(function(id){ return bm[id] ? plashka(bm[id]) : ""; }).join("") + "</div></div>" +
       "<div class='body'><div class='addr'>" + ICONS.pin(18) + "<span>" + esc(e.address) + "</span>" + "</div><div class='phones'>" +
-      (e.phones||[]).map(function(p){ return "<div class='phone'><span>" + esc(p) + "</span><button class='copy' data-p='" + esc(p) + "'>Копировать</button></div>"; }).join("") +
+      (e.phones||[]).map(function(p){ var ch=(e.checks||{})[p]||{}, st=ST[ch.status]||ST.unchecked, pers=ch.status==="person";
+        var num = pers ? p.replace(/\d(?=(?:\D*\d){2})/g,"•") : p;
+        return "<div class='phone'><span>" + esc(num) + "</span>" + (pers ? "" : "<button class='copy' data-p='" + esc(p) + "'>Копировать</button>") + "</div>" +
+        "<div class='chk'><i style='background:" + st[1] + "'></i>" + st[0] + (ch.date ? " · проверено " + new Date(ch.date+"T12:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}) : "") + "</div>" +
+        (pers ? "<div class='chk-warn'>Номер передан человеку — не звоните</div>" : ""); }).join("") +
       "</div>" + (e.note ? "<div class='note'>" + esc(e.note) + "</div>" : "") + "</div></div>";
   }).join("");
 }
