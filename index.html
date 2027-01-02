@@ -125,5 +125,33 @@ document.getElementById("globe").innerHTML = ICONS.tree(76);
 Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"), function(el){ el.innerHTML = ICONS[el.dataset.icon](22); });
 bubbles(); snowflakes();
 </script>
+<button id="giftBtn" class="gift-fab glass" aria-label="Новогодний подарок"><span id="giftIcon"></span><span>Подарок</span></button>
+<div id="giftModal" class="gift-modal" style="display:none"><div class="gift-box glass">
+<div class="titlebar"><h3>Подарок в честь Нового года</h3><button class="gift-x" id="giftClose" aria-label="Закрыть">×</button></div>
+<div class="gift-body"><div class="gbox" id="gbox"><div class="glid"><div class="gbow"></div></div><div class="gbase"></div></div><div class="gcontent" id="gcontent"><p class="gift-lead">Внутри — забытый номер из ТЦ «Союз»</p>
+<div class="gift-name">Бутик детских игрушек «Buratino-toys»</div>
+<div class="gift-addr">ТЦ Союз · Владивосток</div>
+<div class="phone"><span>+7 (914) 736-49-94</span><button class="copy" data-p="+7 (914) 736-49-94">Копировать</button></div>
+<p class="gift-wish">С Новым годом!</p></div></div></div></div><canvas id="confetti"></canvas>
+<script>
+document.getElementById("giftIcon").innerHTML = ICONS.gift(26);
+function popper(){
+  var c=document.getElementById("confetti"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,P=[],cols=["#e0453a","#2fbf71","#1e9be8","#ffd23f","#d6336c","#7a5cff","#ffffff"];
+  c.style.display="block";
+  [[0,H],[W,H],[W/2,H*0.42]].forEach(function(o,k){for(var i=0;i<(k==2?90:70);i++){var a=k==0?-Math.PI/2+0.9*(Math.random()-0.2):k==1?-Math.PI/2-0.9*(Math.random()-0.2):Math.random()*Math.PI*2,v=(k==2?6:13)+Math.random()*8;
+  P.push({x:o[0],y:o[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:4+Math.random()*5,c:cols[i%cols.length],t:Math.random()*6,s:Math.random()<.5,l:1});}});
+  var f=0;(function loop(){x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.t+=.2;if(f>90)p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.t);if(p.s)x.fillRect(-p.r,-p.r/3,p.r*2,p.r/1.5);else{x.beginPath();x.arc(0,0,p.r/1.6,0,7);x.fill();}x.restore();});
+  f++; if(f<200) requestAnimationFrame(loop); else {x.clearRect(0,0,W,H);c.style.display="none";}})();
+}
+document.getElementById("giftBtn").onclick = function(){
+  var m=document.getElementById("giftModal"),b=document.getElementById("gbox"),ct=document.getElementById("gcontent");
+  b.className="gbox"; ct.className="gcontent"; m.style.display="flex";
+  setTimeout(function(){ b.className="gbox shake"; },50);
+  setTimeout(function(){ b.className="gbox open"; popper(); },950);
+  setTimeout(function(){ ct.className="gcontent show"; },1350);
+};
+document.getElementById("giftClose").onclick = function(){ document.getElementById("giftModal").style.display = "none"; };
+document.getElementById("giftModal").onclick = function(e){ if (e.target === this) this.style.display = "none"; };
+</script>
 </body>
 </html>
